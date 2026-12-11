@@ -7,9 +7,10 @@ A support ticket tool. People send a request from the public page, and the team 
 1. Make a new Google Sheet, then open **Extensions > Apps Script**.
 2. Paste `apps-script/Code.gs` into Code.gs and save.
 3. Pick **setup** in the function menu and click **Run** (approve the permissions).
-4. Reload the Sheet, then use **Helpdesk > Set login codes**.
-5. In Apps Script: **Deploy > New deployment > Web app**, Execute as **Me**, Who has access **Anyone**.
-6. Copy the Web app URL (it ends in `/exec`) into `config.js`.
+4. Reload the Sheet. Make a Google sign-in key: in Google Cloud, create a project, set up **Google Auth Platform** (Internal for organization-only sign-in), and add a **Web application** client with your site's address under Authorized JavaScript origins. Then use **Helpdesk > Set Google sign-in key** and paste the Client ID.
+5. On the **Team** tab, list everyone who can sign in: their Google email, a name, and `admin` or `team`. Remove a row to take someone's access away.
+6. In Apps Script: **Deploy > New deployment > Web app**, Execute as **Me**, Who has access **Anyone**.
+7. Copy the Web app URL (it ends in `/exec`) into `config.js`.
 
 ## AI summaries
 
