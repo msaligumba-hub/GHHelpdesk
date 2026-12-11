@@ -19,3 +19,13 @@ In the Sheet, use **Helpdesk > Turn on AI summaries** and paste a Claude API key
 ## Custom address
 
 The app is served at https://help.marksph.art (see the `CNAME` file). If that ever changes, update `APP_URL` at the top of `Code.gs` too.
+
+## Email tickets (optional)
+
+Mail sent to your help addresses (Settings > Help addresses) can become tickets.
+
+1. Make each help address deliver into the Gmail of the Google account that runs the script: an alias of that account, or a Google Group that account is a member of.
+2. In the Google Sheet: **Helpdesk > Turn on email tickets**, and allow Gmail access when asked.
+3. Send a test email to each address. It shows up as a ticket within about 5 minutes (or use **Helpdesk > Check the help inbox now**).
+
+Replies that keep the ticket number (for example GH-0012) in the subject go onto that ticket. While email tickets are on, the emails people get say they can just reply, and new-ticket notices go to the help addresses unless Settings names other ones. Bounces, out-of-office replies and the helpdesk's own notices are skipped.
