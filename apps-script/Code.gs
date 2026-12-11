@@ -100,6 +100,7 @@ function onOpen() {
     .addItem('Sign out every device', 'signOutAll')
     .addSeparator()
     .addItem('Turn on AI summaries', 'setAiKey')
+    .addItem('Set AI workspace ID (only if asked)', 'setAiWorkspace')
     .addItem('Turn off AI summaries', 'clearAiKey')
     .addSeparator()
     .addItem('Turn on email tickets', 'turnOnEmailTickets')
@@ -182,8 +183,24 @@ function setAiKey() {
   ui.alert('AI summaries are on. The team will see a Summarize button on each ticket.');
 }
 
+// Only needed for a Claude API key that is not tied to one workspace. Claude then asks which workspace to use.
+function setAiWorkspace() {
+  const ui = SpreadsheetApp.getUi(), P = PropertiesService.getScriptProperties();
+  const now = P.getProperty('AI_WS') || '';
+  const r = ui.prompt('AI workspace ID', 'Paste the workspace ID from the Claude Console (Settings > Workspaces; it starts with wrkspc_).' +
+    (now ? ' Now set to ' + now + '.' : '') + ' Leave it empty to clear it:', ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  const ws = r.getResponseText().trim();
+  if (!ws) { P.deleteProperty('AI_WS'); return ui.alert('The AI workspace ID is cleared.'); }
+  if (!/^wrkspc_[A-Za-z0-9]+$/.test(ws)) return ui.alert('That doesn\'t look like a workspace ID (it starts with wrkspc_). Nothing was changed.');
+  P.setProperty('AI_WS', ws);
+  log_(null, 'AI workspace set', '', ws);
+  ui.alert('Saved. AI summaries will use workspace ' + ws + '.');
+}
+
 function clearAiKey() {
   PropertiesService.getScriptProperties().deleteProperty('AI_KEY');
+  PropertiesService.getScriptProperties().deleteProperty('AI_WS');
   log_(null, 'AI summaries turned off', '', '');
   SpreadsheetApp.getUi().alert('AI summaries are off, and the key is removed.');
 }
@@ -790,6 +807,7 @@ function summarizeTicket(token, id, force) {
     if (code === 403) throw new Error('The AI key is not allowed to do this.' + (why ? ' Claude said: ' + why : '') + ' An admin can check the key in the Claude Console.');
     if (code === 404) throw new Error('The AI key cannot use the model ' + AI_MODEL + '.' + (why ? ' Claude said: ' + why : ''));
     if (code === 429 || code === 529) throw new Error('The AI is busy right now. Please try again in a minute.' + (why ? ' (Claude said: ' + why + ')' : ''));
+    if (/workspace/i.test(why)) throw new Error('The AI key needs a workspace. Claude said: ' + why + ' An admin can fix this from the sheet\'s Helpdesk menu: turn on AI summaries with a key made inside a workspace, or use Set AI workspace ID.');
     throw new Error('The AI summary did not work (error ' + code + ').' + (why ? ' Claude said: ' + why : ' Please try again later.'));
   }
   if (data.stop_reason === 'refusal') throw new Error('The AI declined to summarize this ticket.');
@@ -806,6 +824,8 @@ function summarizeTicket(token, id, force) {
 function askClaude_(key, body, withFallback) {
   const headers = { 'x-api-key': key, 'anthropic-version': '2026-10-21' };
   if (withFallback) headers['anthropic-beta'] = 'server-side-fallback-2026-07-01';
+  const ws = PropertiesService.getScriptProperties().getProperty('AI_WS');
+  if (ws) headers['anthropic-workspace-id'] = ws;
   const res = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', {
     method: 'post', contentType: 'application/json', muteHttpExceptions: true, payload: JSON.stringify(body), headers: headers
   });
