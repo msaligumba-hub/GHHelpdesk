@@ -191,7 +191,6 @@ textarea.in{min-height:120px;resize:vertical;line-height:1.45}
     <div class="lgHead"><img class="logo" src="logo.png" alt="Greater Heights IT Helpdesk logo"><h2>Team sign in</h2><p>Greater Heights IT Helpdesk</p></div>
     <div class="fld"><label class="f" for="lName">Your name</label><input class="in" id="lName" autocomplete="name" maxlength="40"></div>
     <div class="fld"><label class="f" for="lCode">Team code</label><input class="in mono" id="lCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" style="letter-spacing:.3em;font-size:20px"></div>
-    <div class="fld" id="lApiBox" hidden><label class="f" for="lApi">Server link</label><input class="in" id="lApi" placeholder="https://script.google.com/macros/s/…/exec"><p class="hint">Paste the Web app URL from Apps Script once. It's saved on this device.</p></div>
     <p class="err" id="lErr" role="alert"></p>
     <button class="btn pri" style="width:100%" id="lBtn">Log in</button>
     <p class="foot" style="margin-top:18px"><a href="#/">Back to the request page</a></p>
@@ -502,7 +501,7 @@ function ago(iso){if(!iso)return'';const s=(Date.now()-new Date(iso))/1000;if(s<
 const initials=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
 
 /* ---------- the server ---------- */
-let API=String(window.HELPDESK_API||'').trim()||localStorage.getItem('hd_api')||'';
+const API=String(window.HELPDESK_API||'').trim();
 async function api(fn,...args){
   if(!API)throw{code:'noapi',message:'The helpdesk isn’t connected to its server yet.'};
   let r;try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args})})}catch{throw{code:'net',message:'Can’t reach the helpdesk. Check your internet and try again.'}}
@@ -534,7 +533,7 @@ async function route(){
   window.scrollTo(0,0);
 }
 function show(v){$('#pubView').hidden=v!=='pub';$('#loginView').hidden=v!=='login';$('#deskView').hidden=v!=='desk';if(v!=='desk')$('#drawer').hidden=true;
-  if(v==='login'){$('#lApiBox').hidden=!!API;$('#lName').value=localStorage.getItem('hd_name')||'';setTimeout(()=>($('#lName').value?$('#lCode'):$('#lName')).focus(),50)}}
+  if(v==='login'){$('#lName').value=localStorage.getItem('hd_name')||'';setTimeout(()=>($('#lName').value?$('#lCode'):$('#lName')).focus(),50)}}
 function applyInfo(){$('#orgName').textContent=info.orgName;$('#intro').textContent=info.intro;document.title=info.orgName+' Helpdesk';
   $('#rCat').innerHTML=info.categories.map(c=>`<option>${esc(c)}</option>`).join('')}
 window.addEventListener('hashchange',route);
@@ -579,7 +578,7 @@ $('#tReplyForm').onsubmit=async e=>{e.preventDefault();const t=$('#tReply').valu
 
 /* ---------- team login ---------- */
 $('#loginForm').onsubmit=async e=>{e.preventDefault();const err=$('#lErr');err.textContent='';
-  if(!API){const u=$('#lApi').value.trim();if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)){err.textContent='Paste the Web app URL from Apps Script. It ends in /exec.';return}API=u;localStorage.setItem('hd_api',u)}
+  if(!API){err.textContent='The helpdesk isn\u2019t connected to its server yet.';return}
   const name=$('#lName').value.trim(),code=$('#lCode').value.trim();if(!name){err.textContent='Please type your name.';return}if(!/^\d{6}$/.test(code)){err.textContent='The code has 6 digits.';return}
   const b=$('#lBtn');b.disabled=true;
   try{auth=await api('login',code,name);localStorage.setItem('hd_auth',JSON.stringify(auth));localStorage.setItem('hd_name',name);$('#lCode').value='';route()}
