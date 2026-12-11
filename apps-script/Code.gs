@@ -19,7 +19,7 @@
  */
 
 /* ---------- Settings you can edit ---------- */
-const APP_URL = 'https://msaligumba-hub.github.io/GHHelpdesk';   // where the app lives; emails link here. Change to https://help.marksph.art once that address is on.
+const APP_URL = 'https://help.marksph.art';   // where the app lives; emails link here
 const PHOTO_MAX_BYTES = 4 * 1024 * 1024;     // largest photo a person can attach
 
 /* ---------- Sheets and lists ---------- */

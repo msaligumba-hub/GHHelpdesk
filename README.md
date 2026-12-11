@@ -17,4 +17,4 @@ In the Sheet, use **Helpdesk > Turn on AI summaries** and paste a Claude API key
 
 ## Custom address
 
-To serve it at your own address, add a CNAME DNS record pointing to `msaligumba-hub.github.io`, add a `CNAME` file with the address, and change `APP_URL` at the top of `Code.gs`.
+The app is served at https://help.marksph.art (see the `CNAME` file). If that ever changes, update `APP_URL` at the top of `Code.gs` too.
